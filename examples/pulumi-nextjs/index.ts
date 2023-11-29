@@ -25,7 +25,7 @@ class Function extends util.ComponentResource {
   constructor(
     name: string,
     args: FunctionArgs,
-    opts?: util.ComponentResourceOptions,
+    opts?: util.ComponentResourceOptions
   ) {
     super("sst:sst:Function", name, args, opts);
 
@@ -42,7 +42,7 @@ class Function extends util.ComponentResource {
           "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
         ],
       },
-      { parent: this },
+      { parent: this }
     );
 
     const file = new aws.s3.BucketObjectv2(
@@ -52,7 +52,7 @@ class Function extends util.ComponentResource {
         bucket: BOOTSTRAP_BUCKET,
         source: new util.asset.FileArchive(bundle),
       },
-      { parent: this },
+      { parent: this }
     );
     const fn = new aws.lambda.Function(
       `${name}-function`,
@@ -62,7 +62,7 @@ class Function extends util.ComponentResource {
         role: role.arn,
         ...args,
       },
-      { parent: this },
+      { parent: this }
     );
     this.name = fn.name;
   }
@@ -75,14 +75,8 @@ class SsrSite extends util.ComponentResource {
 
     const { path: sitePath } = args;
 
-    // TODO
-    // - setup custom domain
-    // - upload assets
-    // - create a dynamic provider
-
     const _this = this;
 
-    // TODO uncomment build
     const now = Date.now();
     buildApp();
     console.log(`open-next: ${Date.now() - now}ms`);
@@ -134,7 +128,7 @@ class SsrSite extends util.ComponentResource {
     function createCloudFrontOriginAccessIdentity() {
       return new aws.cloudfront.OriginAccessIdentity(
         `${name}-origin-access-identity`,
-        {},
+        {}
       );
     }
 
@@ -150,7 +144,7 @@ class SsrSite extends util.ComponentResource {
       return request;
     }`,
         },
-        { parent: _this },
+        { parent: _this }
       );
     }
 
@@ -233,7 +227,7 @@ class SsrSite extends util.ComponentResource {
               queryStringBehavior: "all",
             },
           },
-        },
+        }
       );
 
       return new aws.cloudfront.Distribution(`${name}-distribution`, {
@@ -385,7 +379,7 @@ class SsrSite extends util.ComponentResource {
       const bucket = new aws.s3.BucketV2(
         `${name}-bucket`,
         {},
-        { parent: _this },
+        { parent: _this }
       );
       new aws.s3.BucketPublicAccessBlock("exampleBucketPublicAccessBlock", {
         bucket: bucket.id,
@@ -432,7 +426,6 @@ class SsrSite extends util.ComponentResource {
     }
 
     function createServerFunction() {
-      // TODO create a function using S3 asset and compare the upload performance
       const BUILD_ID = fs
         .readFileSync(path.join(sitePath, ".next", "BUILD_ID"))
         .toString();
@@ -457,7 +450,7 @@ class SsrSite extends util.ComponentResource {
                     },
                   ],
                 })
-                .then((doc) => doc.json),
+                .then((doc) => doc.json)
             ),
           },
         ],
@@ -489,7 +482,7 @@ class SsrSite extends util.ComponentResource {
                     },
                   ],
                 })
-                .then((doc) => doc.json),
+                .then((doc) => doc.json)
             ),
           },
         ],
@@ -502,7 +495,7 @@ class SsrSite extends util.ComponentResource {
         description: "Next.js server",
         handler: "index.handler",
         code: new util.asset.FileArchive(
-          path.join(sitePath, ".open-next", "image-optimization-function"),
+          path.join(sitePath, ".open-next", "image-optimization-function")
         ),
         runtime: "nodejs18.x",
         memorySize: 1536,
@@ -542,33 +535,33 @@ class SsrSite extends util.ComponentResource {
                       },
                     ],
                   })
-                  .then((doc) => doc.json),
+                  .then((doc) => doc.json)
               ),
             },
           ],
           managedPolicyArns: [
             "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
           ],
-        },
+        }
       );
       const consumer = new aws.lambda.Function(
         `${name}-revalidation-consumer`,
         {
           handler: "index.handler",
           code: new util.asset.FileArchive(
-            path.join(sitePath, ".open-next", "revalidation-function"),
+            path.join(sitePath, ".open-next", "revalidation-function")
           ),
           runtime: "nodejs18.x",
           timeout: 30,
           role: consumerRole.arn,
-        },
+        }
       );
       new aws.lambda.EventSourceMapping(
         `${name}-revalidation-consumer-event-source`,
         {
           functionName: consumer.name,
           eventSourceArn: queue.arn,
-        },
+        }
       );
     }
   }
