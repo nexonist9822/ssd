@@ -1,4 +1,5 @@
 /// <reference path="./.sst/platform/config.d.ts" />
+
 export default $config({
   app(input) {
     return {
@@ -7,9 +8,5 @@ export default $config({
       home: "aws",
     };
   },
-  async run() {
-    const api = new sst.aws.ApiGatewayV2("MyApi").route("GET /", {
-      handler: "src/index.handler",
-    });
-  },
+  async run() {},
 });
