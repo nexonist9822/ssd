@@ -8,5 +8,16 @@ export default $config({
       home: "aws",
     };
   },
-  async run() {},
+  async run() {
+    const fn = new sst.aws.Function("MyFunction", {
+      handler: "./src/streaming.handler",
+      streaming: true,
+      url: true,
+      timeout: "15 minutes",
+    });
+
+    return {
+      url: fn.url,
+    };
+  },
 });
