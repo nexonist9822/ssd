@@ -1,7 +1,5 @@
-declare global {
-  const caches: any;
-  const AssetManifest: Record<string, string>;
-}
+declare var caches: any;
+declare var SST_ASSET_MANIFEST: Record<string, string>;
 
 export interface Env {
   ASSETS: any;
@@ -43,7 +41,7 @@ export default {
       if (!r) return;
 
       // cache exists but etag does not match
-      if (r.headers.get("etag") !== AssetManifest[filePath]) return;
+      if (r.headers.get("etag") !== SST_ASSET_MANIFEST[filePath]) return;
 
       // cache exists
       return r;
@@ -57,8 +55,8 @@ export default {
     async function respond(status: number, filePath: string, object: any) {
       // build response
       const headers = new Headers();
-      if (AssetManifest[filePath]) {
-        headers.set("etag", AssetManifest[filePath]);
+      if (SST_ASSET_MANIFEST[filePath]) {
+        headers.set("etag", SST_ASSET_MANIFEST[filePath]);
         headers.set("content-type", object.metadata.contentType);
         headers.set("cache-controle", object.metadata.cacheControl);
       }
