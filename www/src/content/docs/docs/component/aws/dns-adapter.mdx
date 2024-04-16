@@ -1,9 +1,9 @@
 ---
-title: DnsAdapter
-description: Reference doc for the `sst.aws.DnsAdapter` component.
+title: DNS Adapter
+description: Reference doc for the `sst.aws.dns` functions..
 ---
 
-{/* DO NOT EDIT. AUTO-GENERATED FROM "pkg/platform/src/components/aws/dns-adapter.ts" */}
+{/* DO NOT EDIT. AUTO-GENERATED FROM "pkg/platform/src/components/aws/dns.ts" */}
 
 import Segment from '../../../../../../src/components/tsdoc/Segment.astro';
 import Section from '../../../../../../src/components/tsdoc/Section.astro';
@@ -13,18 +13,18 @@ import InlineSection from '../../../../../../src/components/tsdoc/InlineSection.
 <div class="tsdoc">
 
 <Section type="about">
-The AWS `DnsAdapters` lets you manage DNS records for domains hosted on [Route 53](https://aws.amazon.com/route53/).
+The AWS DNS Adapter lets you manage DNS records for domains hosted on [Route 53](https://aws.amazon.com/route53/).
 
-This component looks up the hosted zone for the domain and creates the DNS records.
+This component looks up the Route 53 hosted zone for the domain and creates the DNS records.
 
 ```ts
-new sst.aws.DnsAdapter("MyDns");
+sst.aws.dns();
 ```
 
 Specify the specific hosted zone ID if you have multiple hosted zones with the same domain.
 
 ```ts
-new sst.aws.DnsAdapter("MyDns", {
+sst.aws.dns({
   zone: "Z2FDTNDATAQYW2",
 });
 ```
@@ -32,68 +32,30 @@ new sst.aws.DnsAdapter("MyDns", {
 
 ---
 
-## Constructor
+## Functions
 
+### dns
 <Segment>
 <Section type="signature">
 ```ts
-new DnsAdapter(name, args?, opts?)
+dns(args?)
 ```
 </Section>
 
 <Section type="parameters">
 #### Parameters
-- <p><code class="key">name</code> <code class="primitive">string</code></p>
-- <p><code class="key">args?</code> [<code class="type">DnsAdapterArgs</code>](#dnsadapterargs)</p>
-- <p><code class="key">opts?</code> [<code class="type">ComponentResourceOptions</code>](https://www.pulumi.com/docs/concepts/options/)</p>
-</Section>
-</Segment>
-
-## Methods
-
-### createAliasRecords
-<Segment>
-<Section type="signature">
-```ts
-createAliasRecords(record)
-```
-</Section>
-
-<Section type="parameters">
-#### Parameters
-- <p><code class="key">record</code> [<code class="type">AliasRecord</code>](#aliasrecord)</p>
-The alias record to create.
+- <p><code class="key">args?</code> [<code class="type">DnsArgs</code>](#dnsargs)</p>
+The DNS arguments.
 </Section>
 
 <InlineSection>
-**Returns** <code class="primitive">Output</code><code class="symbol">&lt;</code>[<code class="type">Record</code>](https://www.pulumi.com/registry/packages/aws/api-docs/route53/record/)<code class="symbol">&gt;</code><code class="symbol">[]</code>
+**Returns** <code class="primitive">Object</code>
 </InlineSection>
-Creates alias records in the hosted zone.
+
 
 </Segment>
 
-### createRecord
-<Segment>
-<Section type="signature">
-```ts
-createRecord(record)
-```
-</Section>
-
-<Section type="parameters">
-#### Parameters
-- <p><code class="key">record</code> [<code class="type">Record</code>](#record)</p>
-The DNS record to create.
-</Section>
-
-<InlineSection>
-**Returns** <code class="primitive">Output</code><code class="symbol">&lt;</code>[<code class="type">Record</code>](https://www.pulumi.com/registry/packages/aws/api-docs/route53/record/)<code class="symbol">&gt;</code>
-</InlineSection>
-Creates a DNS record in the hosted zone.
-
-</Segment>
-
-## DnsAdapterArgs
+## DnsArgs
 ### transform?
 <Segment>
 <Section type="parameters">
@@ -133,69 +95,5 @@ domain.
   zone: "Z2FDTNDATAQYW2"
 }
 ```
-</Segment>
-
-## Record
-### name
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The name of the record.
-
-</Segment>
-### type
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The type of the record.
-
-</Segment>
-### value
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The value of the record.
-
-</Segment>
-
-## AliasRecord
-### aliasName
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The domain name for the alias target.
-
-</Segment>
-### aliasZone
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The Route 53 hosted zone ID for the alias target.
-
-</Segment>
-### name
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The name of the record.
-
 </Segment>
 </div>

@@ -1,9 +1,9 @@
 ---
-title: DnsAdapter
-description: Reference doc for the `sst.vercel.DnsAdapter` component.
+title: DNS Adapter
+description: Reference doc for the `sst.vercel.dns` functions..
 ---
 
-{/* DO NOT EDIT. AUTO-GENERATED FROM "pkg/platform/src/components/vercel/dns-adapter.ts" */}
+{/* DO NOT EDIT. AUTO-GENERATED FROM "pkg/platform/src/components/vercel/dns.ts" */}
 
 import Segment from '../../../../../../src/components/tsdoc/Segment.astro';
 import Section from '../../../../../../src/components/tsdoc/Section.astro';
@@ -16,7 +16,7 @@ import InlineSection from '../../../../../../src/components/tsdoc/InlineSection.
 The Vercel `DnsAdapters` lets you manage DNS records for [Vercel](http://vercel.com) domains.
 
 ```ts
-new sst.vercel.DnsAdapter("MyDns", {
+sst.vercel.dns({
   domain: "example.com"
 });
 ```
@@ -39,45 +39,30 @@ find your Team ID inside your team's general project settings on the Vercel dash
 
 ---
 
-## Constructor
+## Functions
 
+### dns
 <Segment>
 <Section type="signature">
 ```ts
-new DnsAdapter(name, args, opts?)
+dns(args)
 ```
 </Section>
 
 <Section type="parameters">
 #### Parameters
-- <p><code class="key">name</code> <code class="primitive">string</code></p>
-- <p><code class="key">args</code> [<code class="type">DnsAdapterArgs</code>](#dnsadapterargs)</p>
-- <p><code class="key">opts?</code> [<code class="type">ComponentResourceOptions</code>](https://www.pulumi.com/docs/concepts/options/)</p>
-</Section>
-</Segment>
-
-## Methods
-
-### createRecord
-<Segment>
-<Section type="signature">
-```ts
-createRecord(record)
-```
-</Section>
-
-<Section type="parameters">
-#### Parameters
-- <p><code class="key">record</code> [<code class="type">Record</code>](#record)</p>
+- <p><code class="key">args</code> [<code class="type">DnsArgs</code>](#dnsargs)</p>
+The DNS arguments.
 </Section>
 
 <InlineSection>
-**Returns** <code class="primitive">any</code>
+**Returns** <code class="primitive">Object</code>
 </InlineSection>
+
 
 </Segment>
 
-## DnsAdapterArgs
+## DnsArgs
 ### domain
 <Segment>
 <Section type="parameters">
@@ -109,42 +94,10 @@ resources.
 <Segment>
 <Section type="parameters">
 <InlineSection>
-**Type** <code class="primitive">any</code>
+**Type** [<code class="type">DnsRecordArgs</code>](https://www.pulumi.com/registry/packages/vercel/api-docs/dnsrecord/#inputs)<code class="symbol"> | </code><code class="symbol">(</code><code class="primitive">args</code><code class="symbol">: </code>[<code class="type">DnsRecordArgs</code>](https://www.pulumi.com/registry/packages/vercel/api-docs/dnsrecord/#inputs)<code class="symbol"> => </code>[<code class="type">DnsRecordArgs</code>](https://www.pulumi.com/registry/packages/vercel/api-docs/dnsrecord/#inputs)<code class="symbol"> | </code><code class="primitive">void</code><code class="symbol">)</code>
 </InlineSection>
 </Section>
 Transform the Vercel record resource.
-
-</Segment>
-
-## Record
-### name
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The name of the record.
-
-</Segment>
-### type
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The type of the record.
-
-</Segment>
-### value
-<Segment>
-<Section type="parameters">
-<InlineSection>
-**Type** <code class="primitive">Input</code><code class="symbol">&lt;</code><code class="primitive">string</code><code class="symbol">&gt;</code>
-</InlineSection>
-</Section>
-The value of the record.
 
 </Segment>
 </div>
