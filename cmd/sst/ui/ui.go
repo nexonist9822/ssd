@@ -155,11 +155,6 @@ func (u *UI) StackEvent(evt *project.StackEvent) {
 		u.printEvent(TEXT_DANGER, "Error", evt.BuildFailedEvent.Error)
 	}
 
-	if evt.StdOutEvent != nil {
-		u.println(evt.StdOutEvent.Text)
-		return
-	}
-
 	if evt.ResourcePreEvent != nil {
 		u.timing[evt.ResourcePreEvent.Metadata.URN] = time.Now()
 		if evt.ResourcePreEvent.Metadata.Type == "pulumi:pulumi:Stack" {
