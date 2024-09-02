@@ -1,12 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {
-  ComponentResourceOptions,
-  Input,
-  Output,
-  all,
-  output,
-} from "@pulumi/pulumi";
+import { ComponentResourceOptions, Output, all, output } from "@pulumi/pulumi";
 import { Function } from "./function.js";
 import {
   SsrSiteArgs,
@@ -23,8 +17,8 @@ import { Component } from "../component.js";
 import { Link } from "../link.js";
 import { DevArgs } from "../dev.js";
 import { buildApp } from "../base/base-ssr-site.js";
-import { VisibleError } from "../error.js";
 import { URL_UNAVAILABLE } from "./linkable.js";
+import { VisibleError } from "../error.js";
 
 export interface SolidStartArgs extends SsrSiteArgs {
   /**
@@ -409,6 +403,11 @@ export class SolidStart extends Component implements Link.Linkable {
       const nitro = JSON.parse(
         fs.readFileSync(path.join(output, ".output/nitro.json")).toString(),
       );
+      if (!["aws-lambda-streaming", "aws-lambda"].includes(nitro.preset)) {
+        throw new VisibleError(
+          `SolidStart's app.config.ts must be configured to use the "aws-lambda-streaming" or "aws-lambda" preset. It is currently set to "${nitro.preset}".`,
+        );
+      }
       return nitro.preset;
     });
     const buildMeta = loadBuildMetadata();
