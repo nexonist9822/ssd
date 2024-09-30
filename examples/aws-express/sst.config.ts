@@ -3,7 +3,7 @@
 export default $config({
   app(input) {
     return {
-      name: "aws-cluster",
+      name: "aws-express",
       removal: input?.stage === "production" ? "retain" : "remove",
       home: "aws",
     };
