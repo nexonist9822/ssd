@@ -39,7 +39,7 @@
  * curl http://localhost:3000/latest
  * ```
  *
- * Finally, you can deploy it using `bun sst deploy`.
+ * Finally, you can deploy it using `bun sst deploy --stage production`.
  */
 export default $config({
   app(input) {
