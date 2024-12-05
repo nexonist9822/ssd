@@ -23,7 +23,7 @@
  * machine.
  *
  * ```bash "sudo"
- * sudo bun sst tunnel install
+ * sudo npx sst tunnel install
  * ```
  *
  * This needs _sudo_ to create a network interface on your machine. You’ll only need to do this
