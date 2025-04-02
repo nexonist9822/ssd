@@ -14,6 +14,7 @@ import { elasticache, secretsmanager } from "@pulumi/aws";
 import { Vpc } from "./vpc.js";
 import { VisibleError } from "../error.js";
 import { DevCommand } from "../experimental/dev-command.js";
+import { Redis as RedisV1 } from "./redis-v1";
 
 export interface RedisArgs {
   /**
@@ -165,6 +166,10 @@ export interface RedisArgs {
      */
     subnetGroup?: Transform<elasticache.SubnetGroupArgs>;
     /**
+     * Transform the Redis parameter group.
+     */
+    parameterGroup?: Transform<elasticache.ParameterGroupArgs>;
+    /**
      * Transform the Redis cluster.
      */
     cluster?: Transform<elasticache.ReplicationGroupArgs>;
@@ -173,8 +178,7 @@ export interface RedisArgs {
 
 interface RedisRef {
   ref: boolean;
-  cluster: elasticache.ReplicationGroup;
-  authToken: Output<string>;
+  clusterId: Input<string>;
 }
 
 /**
@@ -275,18 +279,21 @@ export class Redis extends Component implements Link.Linkable {
     username: Output<string>;
     password?: Output<string>;
   };
+  public static v1 = RedisV1;
 
   constructor(name: string, args: RedisArgs, opts?: ComponentResourceOptions) {
     super(__pulumiType, name, args, opts);
+    const _version = 2;
+    const self = this;
 
     if (args && "ref" in args) {
-      const ref = args as unknown as RedisRef;
+      const ref = reference();
       this.cluster = ref.cluster;
       this._authToken = ref.authToken;
       return;
     }
 
-    const parent = this;
+    registerVersion();
     const engine = output(args.engine).apply((v) => v ?? "redis");
     const version = all([engine, args.version]).apply(
       ([engine, v]) => v ?? (engine === "redis" ? "7.1" : "7.2"),
@@ -303,10 +310,62 @@ export class Redis extends Component implements Link.Linkable {
 
     const { authToken, secret } = createAuthToken();
     const subnetGroup = createSubnetGroup();
+    const parameterGroup = createParameterGroup();
     const cluster = createCluster();
 
     this.cluster = cluster;
     this._authToken = authToken;
+
+    function reference() {
+      const ref = args as unknown as RedisRef;
+      const cluster = elasticache.ReplicationGroup.get(
+        `${name}Cluster`,
+        ref.clusterId,
+        undefined,
+        { parent: self },
+      );
+
+      const input = cluster.tags.apply((tags) => {
+        registerVersion(
+          tags?.["sst:component-version"]
+            ? parseInt(tags["sst:component-version"])
+            : undefined,
+        );
+
+        if (!tags?.["sst:ref:secret"])
+          throw new VisibleError(
+            `Failed to lookup secret for Redis cluster "${name}".`,
+          );
+
+        return {
+          secretRef: tags?.["sst:ref:secret"],
+        };
+      });
+
+      const secret = secretsmanager.getSecretVersionOutput(
+        { secretId: input.secretRef },
+        { parent: self },
+      );
+      const authToken = secret.secretString.apply((v) => {
+        return JSON.parse(v).authToken as string;
+      });
+
+      return { cluster, authToken };
+    }
+
+    function registerVersion(overrideVersion?: number) {
+      const oldVersion = overrideVersion ?? $cli.state.version[name];
+      self.registerVersion({
+        new: _version,
+        old: oldVersion,
+        message: [
+          `There is a new version of "Redis" that has breaking changes.`,
+          ``,
+          `To continue using the previous version, rename "Redis" to "Redis.v${oldVersion}".`,
+          `Or recreate this component to update - https://sst.dev/docs/components/#versioning`,
+        ].join("\n"),
+      });
+    }
 
     function registerDev() {
       if (!args.dev) return undefined;
@@ -361,7 +420,7 @@ Listening on "${dev.host}:${dev.port}"...`,
           special: true,
           overrideSpecial: "!&#$^<>-",
         },
-        { parent },
+        { parent: self },
       ).result;
 
       const secret = new secretsmanager.Secret(
@@ -369,7 +428,7 @@ Listening on "${dev.host}:${dev.port}"...`,
         {
           recoveryWindowInDays: 0,
         },
-        { parent },
+        { parent: self },
       );
 
       new secretsmanager.SecretVersion(
@@ -378,7 +437,7 @@ Listening on "${dev.host}:${dev.port}"...`,
           secretId: secret.id,
           secretString: jsonStringify({ authToken }),
         },
-        { parent },
+        { parent: self },
       );
 
       return { secret, authToken };
@@ -393,7 +452,37 @@ Listening on "${dev.host}:${dev.port}"...`,
             description: "Managed by SST",
             subnetIds: vpc.subnets,
           },
-          { parent },
+          { parent: self },
+        ),
+      );
+    }
+
+    function createParameterGroup() {
+      return new elasticache.ParameterGroup(
+        ...transform(
+          args.transform?.parameterGroup,
+          `${name}ParameterGroup`,
+          {
+            description: "Managed by SST",
+            family: all([engine, version]).apply(([engine, version]) => {
+              const majorVersion = version.split(".")[0];
+              const defaultFamily = `${engine}${majorVersion}`;
+              return (
+                {
+                  redis4: "redis4.0",
+                  redis5: "redis5.0",
+                  redis6: "redis6.x",
+                }[defaultFamily] ?? defaultFamily
+              );
+            }),
+            parameters: [
+              {
+                name: "cluster-enabled",
+                value: "yes",
+              },
+            ],
+          },
+          { parent: self },
         ),
       );
     }
@@ -420,12 +509,14 @@ Listening on "${dev.host}:${dev.port}"...`,
             transitEncryptionMode: "required",
             authToken,
             subnetGroupName: subnetGroup.name,
+            parameterGroupName: parameterGroup.name,
             securityGroupIds: vpc.securityGroups,
             tags: {
-              "sst:auth-token-ref": secret.id,
+              "sst:component-version": _version.toString(),
+              "sst:ref:secret": secret.id,
             },
           },
-          { parent },
+          { parent: self },
         ),
       );
     }
@@ -434,7 +525,7 @@ Listening on "${dev.host}:${dev.port}"...`,
   /**
    * The ID of the Redis cluster.
    */
-  public get clusterID() {
+  public get clusterId() {
     return this.dev ? output("placeholder") : this.cluster!.id;
   }
 
@@ -507,7 +598,7 @@ Listening on "${dev.host}:${dev.port}"...`,
    * :::
    *
    * @param name The name of the component.
-   * @param clusterID The id of the existing Redis cluster.
+   * @param clusterId The id of the existing Redis cluster.
    * @param opts? Resource options.
    *
    * @example
@@ -525,42 +616,23 @@ Listening on "${dev.host}:${dev.port}"...`,
    *
    * ```ts title="sst.config.ts"
    * return {
-   *   cluster: redis.clusterID
+   *   cluster: redis.clusterId
    * };
    * ```
    */
   public static get(
     name: string,
-    clusterID: Input<string>,
+    clusterId: Input<string>,
     opts?: ComponentResourceOptions,
   ) {
-    const cluster = elasticache.ReplicationGroup.get(
-      `${name}Cluster`,
-      clusterID,
-      undefined,
+    return new Redis(
+      name,
+      {
+        ref: true,
+        clusterId,
+      } as unknown as RedisArgs,
       opts,
     );
-    const secret = cluster.tags.apply((tags) =>
-      tags?.["sst:auth-token-ref"]
-        ? secretsmanager.getSecretVersionOutput(
-            {
-              secretId: tags["sst:auth-token-ref"],
-            },
-            opts,
-          )
-        : output(undefined),
-    );
-    const authToken = secret.apply((v) => {
-      if (!v)
-        throw new VisibleError(`Failed to get auth token for Redis ${name}.`);
-      return JSON.parse(v.secretString).authToken as string;
-    });
-
-    return new Redis(name, {
-      ref: true,
-      cluster,
-      authToken,
-    } as unknown as RedisArgs);
   }
 }
 
